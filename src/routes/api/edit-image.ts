@@ -1,13 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { editImage, imageSettings } from "@/lib/image-gateway.server";
+import { editImage, resolveImageConfig, type ImageConfig } from "@/lib/image-gateway.server";
 
 export const Route = createFileRoute("/api/edit-image")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env["LOVABLE_API_KEY"];
-        if (!apiKey) return new Response("Missing LOVABLE_API_KEY", { status: 500 });
+        let config: ImageConfig;
+        try {
+          config = resolveImageConfig();
+        } catch (error) {
+          return new Response(
+            error instanceof Error ? error.message : "No image backend configured",
+            { status: 500 },
+          );
+        }
 
         let form: FormData;
         try {
@@ -16,7 +23,7 @@ export const Route = createFileRoute("/api/edit-image")({
           return new Response("A multipart upload with an image is required", { status: 400 });
         }
 
-        const upstream = await editImage({ ...imageSettings, apiKey }, form);
+        const upstream = await editImage(config, form);
         return new Response(upstream.body, {
           status: upstream.status,
           headers: {

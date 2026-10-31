@@ -1,9 +1,13 @@
 /**
- * Server-only image gateway module.
+ * Server-only image backend module.
  *
- * Runs on the server (imported by routes under src/routes/api/). Keeps the
- * gateway key out of the browser: the key is read from process.env inside the
- * route handler and never exported.
+ * Imported only by routes under src/routes/api/. The API key is read from the
+ * server environment inside the handler and never reaches the browser.
+ *
+ * Two backends, picked by which env vars exist:
+ *   1. OPENAI_API_KEY (+ OPENAI_IMAGE_MODEL)  -> OpenAI's own images API
+ *   2. LOVABLE_API_KEY                        -> Lovable's AI gateway
+ * So the same code runs in the Lovable preview and on a self-hosted deploy.
  */
 
 export type ImageConfig = {
@@ -13,11 +17,46 @@ export type ImageConfig = {
   format: "openai" | "gemini-chat" | "generate-content" | "cloudflare-input";
 };
 
+export const GATEWAY_BASE_URL = "https://ai.gateway.lovable.dev";
+export const GATEWAY_MODEL = "openai/gpt-image-2.5-sunburst";
+export const OPENAI_BASE_URL = "https://api.openai.com";
+
+/** Defaults used when the app talks to the Lovable AI gateway. */
 export const imageSettings: Omit<ImageConfig, "apiKey"> = {
-  baseURL: "https://ai.gateway.lovable.dev",
-  model: "openai/gpt-image-2.5-sunburst",
+  baseURL: GATEWAY_BASE_URL,
+  model: GATEWAY_MODEL,
   format: "openai",
 };
+
+export class ImageBackendNotConfigured extends Error {}
+
+/**
+ * Chooses the image backend from the environment. Throws
+ * ImageBackendNotConfigured with a message the user can act on.
+ */
+export function resolveImageConfig(
+  env: Record<string, string | undefined> = process.env,
+): ImageConfig {
+  const openaiKey = env["OPENAI_API_KEY"];
+  if (openaiKey) {
+    const model = env["OPENAI_IMAGE_MODEL"];
+    if (!model) {
+      throw new ImageBackendNotConfigured(
+        "OPENAI_API_KEY is set, but OPENAI_IMAGE_MODEL is missing. Set OPENAI_IMAGE_MODEL to an image model your OpenAI account can use.",
+      );
+    }
+    return { baseURL: OPENAI_BASE_URL, apiKey: openaiKey, model, format: "openai" };
+  }
+
+  const lovableKey = env["LOVABLE_API_KEY"];
+  if (lovableKey) {
+    return { ...imageSettings, apiKey: lovableKey };
+  }
+
+  throw new ImageBackendNotConfigured(
+    "No image backend configured. Add LOVABLE_API_KEY, or OPENAI_API_KEY plus OPENAI_IMAGE_MODEL, to your environment variables.",
+  );
+}
 
 export function generateImage(config: ImageConfig, prompt: string, stream = true, signal?: AbortSignal) {
   let input: Record<string, unknown>;
