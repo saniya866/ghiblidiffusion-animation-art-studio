@@ -185,30 +185,17 @@ export default function StudioPage() {
       <main className="mx-auto max-w-6xl px-5 pb-24">
         <section className="mx-auto max-w-3xl pt-14 pb-10 text-center sm:pt-20">
           <p className="animate-fade-in text-[11px] tracking-[0.22em] text-primary uppercase">
-            Photograph in · painted artwork out
+            {"\n"}
           </p>
           <h1 className="animate-rise font-display mt-4 text-4xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">
-            Turn an ordinary photograph into a hand-painted film still.
+            Turn an ordinary photograph into a hand-painted film still.!!!
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            A real generative AI model repaints your photo as a hand-painted animation artwork —
+            A real generative AI model repaints your photo as a hand-painted animation artwork 
             your face, pose, clothes and setting stay recognisably yours, in rich cinematic colour
             instead of a pale filter.
           </p>
-          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              Genuine AI generation, not a filter
-            </li>
-            <li className="flex items-center gap-2">
-              <Leaf className="h-4 w-4 text-primary" />
-              Your photo isn't stored or published
-            </li>
-            <li className="flex items-center gap-2">
-              <Download className="h-4 w-4 text-primary" />
-              Download the full-size artwork
-            </li>
-          </ul>
+          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground"></ul>
         </section>
 
         <section id="studio" className="scroll-mt-24">
@@ -273,8 +260,7 @@ export default function StudioPage() {
                 )}
               </Button>
               <p className="-mt-2 text-center text-xs text-muted-foreground">
-                Usually 20–60 seconds. Identity and composition are preserved as closely as the
-                model manages — results vary, so we never promise a perfect match.
+                Usually takes 20–60 seconds. Please have a little patience while we work our magic!!!{"\n\n\n"}
               </p>
             </div>
 
@@ -436,7 +422,7 @@ export default function StudioPage() {
               <p>
                 Because the painting is made by an external AI provider, that provider processes the
                 image while generating it. We ask it to keep your face, pose, clothes and setting
-                intact — it does its best, and occasionally a detail shifts, so check the result
+                intact  it does its best, and occasionally a detail shifts, so check the result
                 before sharing it.
               </p>
             </div>
@@ -446,8 +432,6 @@ export default function StudioPage() {
 
       <footer className="border-t border-border/70">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-sm text-muted-foreground sm:flex-row">
-          <p className="font-display text-foreground">GhibliDiffusion</p>
-          <p>Hand-painted in the cloud · your photo stays yours</p>
         </div>
       </footer>
     </div>
