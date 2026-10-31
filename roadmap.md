@@ -1,10 +1,11 @@
 # Roadmap
 
 ## In progress
-- [ ] Build GhibliDiffusion studio: upload, strength, real AI generation, before/after, download, regenerate, reset
-- [ ] Export to GitHub and host on Vercel instead of publishing with Lovable
-  - [ ] Image backend must work outside Lovable (own AI key, no Replicate account)
-  - [ ] Vercel-compatible server build + `.env.example` + README deploy steps
+- (none)
 
 ## Done
-- (none yet)
+- [x] GhibliDiffusion studio: upload, strength slider, real AI generation, before/after compare, download, regenerate, reset — verified end-to-end in the preview
+- [x] Export to GitHub + host on Vercel: Vercel-ready build (`npm run build:vercel`, auto-detected on Vercel), `.env.example`, README deploy steps, backend works with the user's own key
+
+## Open
+- (none)
