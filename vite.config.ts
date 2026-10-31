@@ -11,7 +11,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // - `npm run build:vercel` sets NITRO_PRESET=vercel for building Vercel-ready output elsewhere.
 // - Inside the Lovable sandbox the plugin overrides this back to cloudflare-module,
 //   so the Publish button keeps working unchanged.
-const preset = process.env.NITRO_PRESET ?? (process.env.VERCEL ? "vercel" : "cloudflare-module");
+const preset = process.env["NITRO_PRESET"] ?? (process.env["VERCEL"] ? "vercel" : "cloudflare-module");
 
 export default defineConfig({
   tanstackStart: {
