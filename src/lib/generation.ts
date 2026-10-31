@@ -49,7 +49,7 @@ export function strengthTier(strength: number): StrengthTier {
   }
   return {
     label: "Full illustration",
-    blurb: "A complete repaint — a finished animation painting, still unmistakably your photo.",
+    blurb: "Hold on, buddy!  Your masterpiece is on the way.",
   };
 }
 
