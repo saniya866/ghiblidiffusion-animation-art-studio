@@ -25,8 +25,10 @@ export function StrengthControl({ value, onChange, disabled }: StrengthControlPr
         max={10}
         step={1}
         value={[value]}
-        disabled={disabled}
-        onValueChange={([next]) => onChange(next)}
+        disabled={disabled ?? false}
+        onValueChange={([next]) => {
+          if (typeof next === "number") onChange(next);
+        }}
         className="mt-4"
       />
 
