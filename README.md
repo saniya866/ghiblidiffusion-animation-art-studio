@@ -24,14 +24,22 @@ browser, never stored in the code, and never logged.
 
 ## Environment variables
 
-The app needs **one** of these two pairs:
+The app picks its AI backend from the environment:
 
 | Variable | Purpose |
 | --- | --- |
-| `LOVABLE_API_KEY` | Use Lovable's AI gateway (automatic inside the Lovable preview). |
-| `OPENAI_API_KEY` + `OPENAI_IMAGE_MODEL` | Use your own OpenAI account instead. `OPENAI_IMAGE_MODEL` must be an image model id your account can access. |
+| `OPENAI_API_KEY` + `OPENAI_IMAGE_MODEL` | Use your own OpenAI account. This is the pair to set on Vercel or any other host. |
+| `LOVABLE_API_KEY` | Lovable's built-in AI gateway. Works automatically inside the Lovable preview and on Lovable Publish. |
+
+`OPENAI_IMAGE_MODEL` must be an image model your OpenAI account can access,
+exactly as OpenAI names it — currently `gpt-image-2.5-sunburst`.
 
 Copy `.env.example` to `.env` for local work. `.env` is git-ignored.
+
+**Important:** `LOVABLE_API_KEY` is managed by Lovable and is not shown
+anywhere, so it cannot be copied into another host's settings. Outside Lovable,
+set `OPENAI_API_KEY` + `OPENAI_IMAGE_MODEL` instead — the code path is the same,
+only the base URL and key change.
 
 ## Privacy
 
@@ -51,33 +59,44 @@ npm test           # unit tests
 npm run lint
 ```
 
-## Deploy to Vercel
+For local runs against your own OpenAI account, put `OPENAI_API_KEY` and
+`OPENAI_IMAGE_MODEL` in `.env`.
 
-1. **Get the code out of Lovable.** In Lovable: Project settings → Git → connect
-   GitHub (this creates a private repo and syncs every change), or download the
-   codebase and push it to your own repo.
-2. **Create the Vercel project** from that repo.
+## Deploy to Vercel (or any other host)
+
+1. **Get the code out of Lovable.** In Lovable: **Project settings → Git →
+   connect GitHub**. That creates a private repository and syncs every change
+   automatically. (Alternatively, on paid plans: **Project settings → Git →
+   Download codebase**, then push the zip's contents to your own repo.)
+2. **Create the Vercel project** from that repository — import it, pick the
+   synced branch.
 3. **Build settings** (Project Settings → Build & Development Settings):
-   - Framework Preset: `Other`
-   - Build Command: `npm run build:vercel`
-   - Output Directory: `.vercel/output`
+   - Build Command: `npm run build`
+   - Node.js version: 22
+   - Output Directory: leave empty — the build writes Vercel's own
+     `.vercel/output` format and Vercel picks it up.
 4. **Environment variables** (Project Settings → Environment Variables): add
-   `OPENAI_API_KEY` and `OPENAI_IMAGE_MODEL`, or `LOVABLE_API_KEY`.
-5. **Deploy.** The first build takes a minute; later pushes redeploy
-   automatically.
+   `OPENAI_API_KEY` and `OPENAI_IMAGE_MODEL` (value: `gpt-image-2.5-sunburst`).
+5. **Deploy.** Later pushes to the synced branch redeploy automatically.
 
-`npm run build:vercel` sets Nitro's `vercel` preset, which emits the
-`.vercel/output` structure Vercel expects. `npm run build` on its own targets
-Cloudflare, which is what Lovable's own Publish button uses — so keep the two
-commands straight: Vercel needs `build:vercel`.
+The build target is chosen automatically: Vercel sets `VERCEL=1` during its own
+build, so plain `npm run build` emits `.vercel/output`. Elsewhere, use
+`npm run build:vercel` to force the same output, or `NITRO_PRESET=vercel`.
+`npm run build` outside Vercel targets Cloudflare, which is what Lovable's
+Publish button uses.
 
-If you'd rather keep Vercel's default `npm run build` command, set
-`NITRO_PRESET=vercel` as an environment variable instead; the build picks it up.
+You can confirm the Vercel output locally before pushing:
+
+```sh
+npm run build:vercel   # writes .vercel/output
+```
 
 ## Deploy with Lovable instead
 
 Click **Publish** in the Lovable editor. No environment variables to add — the
-preview and published app both use the Lovable AI gateway.
+preview and the published app both use Lovable's built-in AI gateway. If the
+`.lovable.app` address is the only thing you dislike, connect your own domain
+under **Project settings → Domains** and the app serves from that instead.
 
 ## Notes and limits
 

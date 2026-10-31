@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- The server build target must stay selectable from the environment (NITRO_PRESET, then Vercel's VERCEL flag, otherwise Cloudflare) so the same code runs on Lovable Publish and on an exported self-hosted deploy.
+
