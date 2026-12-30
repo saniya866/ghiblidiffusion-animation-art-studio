@@ -1,109 +1,115 @@
 # GhibliDiffusion
 
-Upload a photograph and a real generative AI image model repaints it as a
-hand-painted animated film still — face, pose, clothes and setting preserved,
-in rich cinematic colour. Not a filter, not a CSS effect.
+GhibliDiffusion turns an uploaded photograph into a hand-painted animated-film-style image using a hosted image-editing model. It is a real AI image-edit request, not a CSS filter or a locally trained model.
 
-Built with TanStack Start (React 19 + TypeScript + Tailwind v4).
+## Features
 
-## How it works
+- Upload JPG, PNG, or WEBP images (12 MB maximum).
+- Choose illustration strength: subtle (1–3), balanced (4–7), or full repaint (8–10). The selection changes the instruction sent to the model.
+- See streamed image previews while generation is in progress.
+- Compare the source and result with a draggable before/after control.
+- Regenerate or download the finished PNG.
+- No app account, database, or saved upload gallery.
 
-1. The browser posts your photo to the app's own server route,
-   `POST /api/edit-image`.
-2. That route builds a carefully written instruction (preserve identity, pose,
-   clothing, composition, location; paint as hand-painted cel animation with
-   rich natural colour) and sends the photo plus the instruction to a cloud
-   image model.
-3. The model's stream is forwarded straight back to the browser, so a blurred
-   preview appears while the artwork is still being painted, then sharpens.
-4. You compare photo vs artwork with a draggable handle, regenerate, or
-   download the full-size PNG.
+Identity, pose, clothing, and scene preservation are instructions to the model, not guarantees. Results can vary.
 
-The API key lives only in the server environment. It is never sent to the
-browser, never stored in the code, and never logged.
+## Requirements
 
-## Environment variables
+- Node.js 22.x.
+- npm (or another package manager that can install the dependencies in `package.json`).
+- Internet access for package installation and AI requests.
+- For image generation outside Lovable: an image API key and a model name supported by that provider. The OpenAI path uses `OPENAI_API_KEY` and `OPENAI_IMAGE_MODEL`.
 
-The app picks its AI backend from the environment:
+The app can be installed and built without an AI key, but image generation needs a configured provider. Lovable supplies its own gateway key only inside the Lovable environment; that managed key is not available to copy to GitHub or another host.
 
-| Variable | Purpose |
-| --- | --- |
-| `OPENAI_API_KEY` + `OPENAI_IMAGE_MODEL` | Use your own OpenAI account. This is the pair to set on Vercel or any other host. |
-| `LOVABLE_API_KEY` | Lovable's built-in AI gateway. Works automatically inside the Lovable preview and on Lovable Publish. |
+## Technology
 
-`OPENAI_IMAGE_MODEL` must be an image model your OpenAI account can access,
-exactly as OpenAI names it — currently `gpt-image-2.5-sunburst`.
+- React 19 and TypeScript
+- TanStack Start and TanStack Router
+- Vite and Tailwind CSS v4
+- Server route: `POST /api/edit-image`
+- Image generation: OpenAI-compatible image edit API, either through Lovable's AI Gateway or directly through an OpenAI account
+- Tests: Vitest
 
-Copy `.env.example` to `.env` for local work. `.env` is git-ignored.
+## How generation works
 
-**Important:** `LOVABLE_API_KEY` is managed by Lovable and is not shown
-anywhere, so it cannot be copied into another host's settings. Outside Lovable,
-set `OPENAI_API_KEY` + `OPENAI_IMAGE_MODEL` instead — the code path is the same,
-only the base URL and key change.
+1. The browser checks the selected image type and size.
+2. When **Generate artwork** is pressed, the browser sends the image and the generated text instruction to `POST /api/edit-image`.
+3. The server selects a provider from its environment variables and forwards the image-edit request. The secret key remains on the server.
+4. The response stream is read in the browser to show partial previews and the completed image.
+5. The user can compare, regenerate, or download the image.
 
-## Privacy
+The instruction asks the model to preserve the same people, pose, clothing, composition, and setting while applying a hand-painted animation look. The slider changes the strength wording in that instruction; it does not train or fine-tune the model.
 
-- The photo is sent to the AI model only when you press **Generate artwork**.
-- Nothing is written to a database, and there is no gallery of uploads.
-- Uploaded files are validated by type (JPG/PNG/WEBP) and size (12 MB max).
-- The external AI provider processes the image while generating it.
-- Identity and composition preservation is best-effort — results vary, so the
-  UI never promises a perfect match.
+### Model and dataset notes
 
-## Local development
+- In Lovable, the configured gateway model is `openai/gpt-image-2.5-sunburst`.
+- Outside Lovable, the project reads `OPENAI_IMAGE_MODEL` exactly as supplied in the environment. `.env.example` gives `gpt-image-2.5-sunburst` as the example value; use a model identifier enabled for your own provider account.
+- This repository does not include or train a dataset. The provider's private training data and detailed internal model architecture are not specified by this project, so they should not be claimed in project documentation.
 
-```sh
-npm i
-npm run dev        # http://localhost:8080
-npm test           # unit tests
-npm run lint
+## Run locally
+
+```bash
+npm install
+cp .env.example .env
 ```
 
-For local runs against your own OpenAI account, put `OPENAI_API_KEY` and
-`OPENAI_IMAGE_MODEL` in `.env`.
+For generation outside Lovable, add your own credentials to `.env`:
 
-## Deploy to Vercel (or any other host)
-
-1. **Get the code out of Lovable.** In Lovable: **Project settings → Git →
-   connect GitHub**. That creates a private repository and syncs every change
-   automatically. (Alternatively, on paid plans: **Project settings → Git →
-   Download codebase**, then push the zip's contents to your own repo.)
-2. **Create the Vercel project** from that repository — import it, pick the
-   synced branch.
-3. **Build settings** (Project Settings → Build & Development Settings):
-   - Build Command: `npm run build`
-   - Node.js version: 22
-   - Output Directory: leave empty — the build writes Vercel's own
-     `.vercel/output` format and Vercel picks it up.
-4. **Environment variables** (Project Settings → Environment Variables): add
-   `OPENAI_API_KEY` and `OPENAI_IMAGE_MODEL` (value: `gpt-image-2.5-sunburst`).
-5. **Deploy.** Later pushes to the synced branch redeploy automatically.
-
-The build target is chosen automatically: Vercel sets `VERCEL=1` during its own
-build, so plain `npm run build` emits `.vercel/output`. Elsewhere, use
-`npm run build:vercel` to force the same output, or `NITRO_PRESET=vercel`.
-`npm run build` outside Vercel targets Cloudflare, which is what Lovable's
-Publish button uses.
-
-You can confirm the Vercel output locally before pushing:
-
-```sh
-npm run build:vercel   # writes .vercel/output
+```dotenv
+OPENAI_API_KEY=your-private-key
+OPENAI_IMAGE_MODEL=gpt-image-2.5-sunburst
 ```
 
-## Deploy with Lovable instead
+Keep the real `.env` file private. It is ignored by Git. Never put a secret in a `VITE_` variable or commit it to GitHub.
 
-Click **Publish** in the Lovable editor. No environment variables to add — the
-preview and the published app both use Lovable's built-in AI gateway. If the
-`.lovable.app` address is the only thing you dislike, connect your own domain
-under **Project settings → Domains** and the app serves from that instead.
+Start the app and run checks:
 
-## Notes and limits
+```bash
+npm run dev       # http://localhost:8080
+npm test          # unit tests
+npm run lint      # lint the project
+```
 
-- Generation takes roughly 20–60 seconds per image and costs credits with
-  whichever provider you configured.
-- The prompt describes the hand-painted look in original words rather than
-  naming a studio or franchise: image models reject prompts that name
-  copyrighted studios and characters.
-- The strength slider rewrites the actual instruction sent to the model
-  (subtle pass / balanced pass / full repaint); it is not a cosmetic control.
+## Publish the source to GitHub
+
+### Easiest: connect from Lovable
+
+In Lovable, open **Project settings → Git → Connect GitHub** and follow the prompts. This creates a private repository and keeps it synced with the project. Connecting an existing repository is not the Git-sync flow.
+
+### From a source ZIP
+
+Extract the source ZIP first, then create a GitHub repository and upload the extracted project files (not the ZIP file as a single repository file). Keep `.env` and all real API keys out of the upload. The included `.env.example` is safe because its values are blank.
+
+## Deploy to Vercel
+
+1. Import the GitHub repository into Vercel.
+2. Use Node.js 22.x. Set the build command to `npm run build`; leave the output directory empty so Vercel can detect Nitro's `.vercel/output`.
+3. In the Vercel project's environment-variable settings, add `OPENAI_API_KEY` and `OPENAI_IMAGE_MODEL` for the environments you deploy.
+4. Deploy. Vercel's `VERCEL` environment flag selects the Vercel build preset automatically.
+
+To create the Vercel output locally, run:
+
+```bash
+npm run build:vercel
+```
+
+The server target remains environment-selectable: `NITRO_PRESET` takes precedence; otherwise `VERCEL` selects Vercel; without either, the default is Cloudflare. Lovable Publish uses its Cloudflare target.
+
+## Privacy and limits
+
+- A photo is sent to the configured AI provider only after the user starts generation.
+- The app has no database or upload gallery; it does not save generated results as app records.
+- The provider processes the image to produce the result. Provider-side handling is governed by that provider's terms and settings.
+- Upload validation accepts JPG, PNG, and WEBP, up to 12 MB.
+- Generation can take tens of seconds, and provider usage may have a cost or quota.
+- The style prompt uses descriptive art terms rather than a studio or franchise name.
+
+## Main project files
+
+- `src/routes/index.tsx` — studio page and user flow
+- `src/routes/api/edit-image.ts` — server endpoint for image edits
+- `src/lib/image-gateway.server.ts` — provider selection and request forwarding
+- `src/lib/generation.ts` — upload rules, strength tiers, and prompt text
+- `src/lib/stream-image.ts` — streamed preview handling in the browser
+- `.env.example` — names of supported environment variables, with blank values
